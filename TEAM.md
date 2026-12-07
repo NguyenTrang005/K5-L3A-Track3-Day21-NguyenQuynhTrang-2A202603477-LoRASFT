@@ -1,27 +1,19 @@
 # LAB 21 · Nhóm
 
-Tên nhóm: [điền] · Lớp: [L3A / L3B] · Repo: [điền tên repo theo SUBMISSION.md]
+Hình thức: cá nhân · Lớp: L3A · Repo: K5-L3A-Track3-Day21-NguyenQuynhTrang-2A202603477-LoRASFT
 
-| STT | Họ và tên | MSSV | Vai trò | Đã nộp link LMS |
-|---|---|---|---|---|
-| 1 | [điền] (trưởng nhóm) | [điền] | [điền] | [có / chưa] |
-| 2 | [điền] | [điền] | [điền] | [có / chưa] |
-| 3 | [điền] | [điền] | [điền] | [có / chưa] |
+| STT | Họ và tên | MSSV | Vai trò |
+|---|---|---|---|
+| 1 | Nguyễn Quỳnh Trang | 2A202603477 | Thực hiện bài cá nhân, kiểm tra và nộp kết quả |
 
-Nhóm 1 người chỉ cần điền dòng 1. Xoá các dòng không dùng.
 
 # Cá nhân
 
 Mỗi thành viên có một mục, đặt tên theo mẫu `## HoVaTen-MSSV` (không dấu).
 
-## NguyenVanA-2201234
+## NguyenQuynhTrang-2A202603477
 
-- Checkpoint đã làm: [CP1 / CP2 / CP3 / CP4]
-- Đã làm gì: [viết 2–3 câu]
-- Đóng góp: [số]%
-
-## HoVaTen-MSSV
-
-- Checkpoint đã làm: [điền]
-- Đã làm gì: [viết 2–3 câu]
-- Đóng góp: [số]%
+- Phạm vi phụ trách: CP1–CP4 của bài cá nhân. Trạng thái thực chạy xem `submission/REPORT.md` và `results/`.
+- Checkpoint đã hoàn thành: CP1, CP2, CP3; CP4 đang chạy, chưa có kết quả round-trip trong bản nộp này.
+- Công việc: kiểm tra dữ liệu và mask; train LoRA và so sánh base/adapted kèm regression SQL trên Colab. Chuẩn bị báo cáo và artifacts; tự nộp link repo lên LMS.
+- Đóng góp: 100% phần bài của học viên; có dùng OpenAI Codex hỗ trợ code và tài liệu, khai trong REPORT.

@@ -35,6 +35,22 @@ ap.add_argument("--threshold", type=float)
 ap.add_argument("--max-new", type=int, default=256)
 a = ap.parse_args()
 
+# Validate the comparison reference before spending time merging/converting.
+reference_contract = "custom" if a.bench else a.contract
+before = json.loads((ROOT / "results" / f"adapted-{reference_contract}-zero.json").read_text(encoding="utf-8"))
+if a.k != before["k"]:
+    ap.error(f"--k phải bằng k của HF reference ({before['k']}) để so sánh công bằng")
+if a.bench:
+    from labkit import custom
+    bench = custom.Bench(a.bench, default_scorer=a.scorer, threshold=a.threshold)
+    dev = bench.items[: a.limit or None]
+    selected_ids = {item["id"] for item in dev}
+else:
+    dev = [t for t in data.load_tasks() if t["split"] == "dev" and t["contract"] == a.contract][: a.limit or None]
+    selected_ids = {t["task_id"] for t in dev}
+if not selected_ids or not selected_ids.issubset(before["task_ids"]):
+    ap.error("Slice export phải khác rỗng và nằm trong task IDs đã đo ở CP3; kiểm tra --limit")
+
 banner("merge")
 merged = export.merge(a.adapter, "out/merged", model_id=a.model)
 tools = export.llama_tools()
@@ -53,14 +69,6 @@ if a.no_template_kwargs:
     import labkit.prompts as P
     P.chat_kwargs = lambda: {}
 
-if a.bench:      # free track
-    from labkit import custom
-    bench = custom.Bench(a.bench, default_scorer=a.scorer, threshold=a.threshold)
-    dev = bench.items[: a.limit or None]
-    before = json.loads((ROOT / "results" / "adapted-custom-zero.json").read_text())
-else:
-    dev = [t for t in data.load_tasks() if t["split"] == "dev" and t["contract"] == a.contract][: a.limit or None]
-    before = json.loads((ROOT / "results" / f"adapted-{a.contract}-zero.json").read_text())
 rows = [before | {"name": "adapted (HF, trước export)"}]
 gpu = 99 if platform.system() == "Darwin" or os.environ.get("N21_GPU_LAYERS") else 0
 for f in files:
@@ -68,7 +76,8 @@ for f in files:
     with export.Server(tools["server"], f, port=a.port, gpu_layers=int(os.environ.get("N21_GPU_LAYERS", gpu))) as srv:
         be = ServerBackend(srv.url, label=f.name)
         r = (custom.evaluate(be, bench, dev, mode="zero", k=a.k, max_new_tokens=a.max_new, label="live") if a.bench
-             else evaluate.run(be, dev, a.contract, mode="zero", k=a.k, label="live"))
+             else evaluate.run(be, dev, a.contract, mode="zero", k=a.k,
+                               temperature=before.get("temperature", 0.7), label="live"))
     r["name"] = f.name
     r["size_mb"] = round(f.stat().st_size / 1e6, 1)
     evaluate.save(r, "export-" + f.stem)
@@ -85,6 +94,7 @@ ids_ok = all(r["task_ids"] == rows[0]["task_ids"] for r in rows[1:])
 out = {"files": [{"file": r["name"], "size_mb": r.get("size_mb"), "pass_k": r["pass_k"], "pass1": r["pass1"],
                   "format": r["format"]} for r in rows],
        "template_in_gguf": bool(tpl), "same_task_ids": bool(ids_ok), "template_kwargs_sent": not a.no_template_kwargs,
+       "task_ids": ids, "k": a.k,
        "track": "free" if a.bench else "logix", "bench": a.bench}
 (ROOT / "results" / "export.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 print("\n" + evaluate.table(rows))

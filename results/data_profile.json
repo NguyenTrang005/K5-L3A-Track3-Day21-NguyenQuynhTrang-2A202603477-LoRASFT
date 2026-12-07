@@ -1,0 +1,22 @@
+{
+  "source": "data/tasks.jsonl + data/trajectories.jsonl (starter LogiX synthetic)",
+  "pool": {
+    "read": 1058,
+    "after_verdict_filter": 782,
+    "after_dedupe": 727
+  },
+  "tasks_by_split_contract": {
+    "train/tool": 360,
+    "dev/tool": 60,
+    "train/sql": 360,
+    "dev/sql": 60
+  },
+  "trajectories_by_contract": {
+    "tool": 360,
+    "sql": 367
+  },
+  "trained_contract": "tool",
+  "decision_rows": 1040,
+  "train_task_count": 360,
+  "train_dev_task_overlap": 0
+}

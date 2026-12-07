@@ -111,11 +111,12 @@ class Collator:
 def train(cfg: Config) -> dict:
     import torch
     from peft import LoraConfig, get_peft_model
-    from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainerCallback, TrainingArguments
+    from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainerCallback, TrainingArguments, set_seed
 
     from .device import pick
 
     dev = pick()
+    set_seed(cfg.seed)
     print(f"device: {dev.note}")
     tok = AutoTokenizer.from_pretrained(cfg.model_id)
     if tok.pad_token_id is None:

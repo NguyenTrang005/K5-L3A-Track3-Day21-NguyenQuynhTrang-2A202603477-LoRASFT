@@ -7,6 +7,9 @@ out/
 .llama-bin/
 !results/.gitkeep
 .venv*/
+.hf-cache/
+.env
+.env.*
 .DS_Store
 data/custom/
 examples/free/orders.jsonl
